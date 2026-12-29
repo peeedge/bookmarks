@@ -6,6 +6,8 @@
 <style>
 * { box-sizing: border-box; }
 
+html, body { height: 100%; }
+
 body {
     font-family: Arial, sans-serif;
     background: #0f1117;
@@ -30,6 +32,11 @@ button {
     cursor: pointer;
 }
 button:hover { background: #232a3d; }
+button.active {
+    background: #2b4a7a;
+    border-color: #4ea1ff;
+    color: #ffffff;
+}
 
 .toolbar {
     position: sticky;
@@ -53,6 +60,8 @@ button:hover { background: #232a3d; }
     padding: 6px 10px;
     width: 260px;
 }
+
+.view-toggle { display: flex; gap: 6px; }
 
 details.nav { margin: 14px auto; max-width: 1200px; }
 details.nav summary { cursor: pointer; color: #a0a8b8; text-align: center; }
@@ -124,15 +133,83 @@ details.nav summary { cursor: pointer; color: #a0a8b8; text-align: center; }
 .meta { padding: 10px 12px; font-size: 13px; }
 .meta a { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .meta small { color: #a0a8b8; display: block; margin-top: 4px; }
+
+body.view-columns {
+    padding: 12px 16px 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+}
+
+body.view-columns h1 { font-size: 22px; margin: 0 0 2px; }
+body.view-columns .small { margin: 0 0 4px; }
+body.view-columns .toolbar { position: relative; flex-shrink: 0; }
+body.view-columns details.nav {
+    margin: 8px auto;
+    max-width: none;
+    width: 100%;
+    flex-shrink: 0;
+    max-height: 28vh;
+    overflow: auto;
+}
+
+body.view-columns #groups {
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    gap: 16px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    flex: 1;
+    min-height: 0;
+    padding: 4px 2px 10px;
+    scrollbar-color: #2a2f3a #0f1117;
+}
+
+body.view-columns .group {
+    flex: 0 0 360px;
+    width: 360px;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    height: 100%;
+    scroll-margin-top: 0;
+}
+
+body.view-columns .group-head { align-items: flex-start; gap: 8px; }
+body.view-columns .group-head h2 {
+    font-size: 16px;
+    line-height: 1.25;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+body.view-columns .members { margin: 6px 0; max-height: 64px; overflow: auto; }
+body.view-columns .track {
+    flex-direction: column;
+    align-items: stretch;
+    overflow-x: hidden;
+    overflow-y: auto;
+    flex: 1;
+    min-height: 0;
+    padding: 6px 2px 8px;
+}
+body.view-columns .card { flex: 0 0 auto; width: 100%; }
 </style>
 </head>
-<body>
+<body class="view-rows">
 
 <h1>Bookmarks - Grouped</h1>
 <p class="small">201 groups from 265 categories &middot; 2481 bookmarks</p>
 
 <div class="toolbar">
 <input type="search" id="filter" placeholder="Filter groups...">
+<div class="view-toggle" role="group" aria-label="Layout">
+<button type="button" id="viewRows" class="active">Rows</button>
+<button type="button" id="viewColumns">Columns</button>
+</div>
 <label>Speed <input type="range" id="speed" min="10" max="200" value="40"> <span id="speedVal">40</span> px/s</label>
 <button id="pauseAll">❚❚ Pause all</button>
 </div>
@@ -141,6 +218,8 @@ details.nav summary { cursor: pointer; color: #a0a8b8; text-align: center; }
 <summary>Jump to group</summary>
 <div class="nav-links"><a href="#g0">Instagram (2128)</a><a href="#g1">mom (26)</a><a href="#g2">andrew (22)</a><a href="#g3">Fran (20)</a><a href="#g4">jay and sunny (11)</a><a href="#g5">powerful websites you should know (11)</a><a href="#g6">movie list (8)</a><a href="#g7">send to Jimmy (8)</a><a href="#g8">ai tools (5)</a><a href="#g9">Claude (5)</a><a href="#g10">Danielle (5)</a><a href="#g11">everyone (5)</a><a href="#g12">work (5)</a><a href="#g13">coworkers (4)</a><a href="#g14">phillies fans (4)</a><a href="#g15">conaways slip and slide (3)</a><a href="#g16">rhyming game (3)</a><a href="#g17">send to alec (3)</a><a href="#g18">skiing (3)</a><a href="#g19">4th Of july (2)</a><a href="#g20">cousins Thanksgiving (2)</a><a href="#g21">Docker cheat sheet (2)</a><a href="#g22">dog pit (2)</a><a href="#g23">drunk friends (2)</a><a href="#g24">for Tracker (2)</a><a href="#g25">joe rogan (2)</a><a href="#g26">kevin (2)</a><a href="#g27">philip (2)</a><a href="#g28">repos (2)</a><a href="#g29">send to paula (2)</a><a href="#g30">send to Tim (2)</a><a href="#g31">$500 guitar lessons (1)</a><a href="#g32">1981 eagles (1)</a><a href="#g33">4 Austria left in the LLM (1)</a><a href="#g34">60s nirvana (1)</a><a href="#g35">9 am  meeting (1)</a><a href="#g36">9/11 Enrique Iglesias (1)</a><a href="#g37">ai star wars (1)</a><a href="#g38">ai vibe Coding (1)</a><a href="#g39">AI voice (1)</a><a href="#g40">air tags (1)</a><a href="#g41">Anita and Ryan to show how androida are better (1)</a><a href="#g42">apis on github (1)</a><a href="#g43">ArchIe and D0cBr0wn (1)</a><a href="#g44">awkward turtle (1)</a><a href="#g45">baelyn on a podcast (1)</a><a href="#g46">baseball fans (1)</a><a href="#g47">beach next week (1)</a><a href="#g48">ben furcht (1)</a><a href="#g49">billy crudupp is the  Mastercard narrator (1)</a><a href="#g50">black hockey ref (1)</a><a href="#g51">blind football player (1)</a><a href="#g52">Bob odenkirk on bill burrs podcast (1)</a><a href="#g53">bon fire clip (1)</a><a href="#g54">books (1)</a><a href="#g55">Brandon  marsh (1)</a><a href="#g56">Breck Bennett on stavvys world (1)</a><a href="#g57">brothers (1)</a><a href="#g58">burgers (1)</a><a href="#g59">can&#x27;t wait for the beach! (1)</a><a href="#g60">captains (1)</a><a href="#g61">Christmas carolng (1)</a><a href="#g62">clear the cache (1)</a><a href="#g63">cmycube (1)</a><a href="#g64">code cheat sheets (1)</a><a href="#g65">Coding links (1)</a><a href="#g66">cold eagle snow day (1)</a><a href="#g67">coming in the garage (1)</a><a href="#g68">computer links (1)</a><a href="#g69">cool background pics (1)</a><a href="#g70">cool kids (1)</a><a href="#g71">cool websites (1)</a><a href="#g72">Cooper&#x27;s grilled cheese (1)</a><a href="#g73">css joke (1)</a><a href="#g74">cursor (1)</a><a href="#g75">Dance for Shawn&#x27;s wedding (1)</a><a href="#g76">Dante pony tails (1)</a><a href="#g77">deleting history (1)</a><a href="#g78">delroy lindo and denzel washington (1)</a><a href="#g79">eagles fans (1)</a><a href="#g80">escape room (1)</a><a href="#g81">ethical hacker (1)</a><a href="#g82">find me 85505 (1)</a><a href="#g83">flocked (1)</a><a href="#g84">Frances (1)</a><a href="#g85">Francis (1)</a><a href="#g86">free streamer (1)</a><a href="#g87">friday release (1)</a><a href="#g88">fuuuck this guy (1)</a><a href="#g89">Game  day (1)</a><a href="#g90">gary Cole in office space (1)</a><a href="#g91">Gary oldman (1)</a><a href="#g92">Gavin Newsome (1)</a><a href="#g93">geo intelligence (1)</a><a href="#g94">gir commands breakdown (1)</a><a href="#g95">going into the dev room today like..... (1)</a><a href="#g96">good Friday (1)</a><a href="#g97">goodrich (1)</a><a href="#g98">Grandma&#x27;s boy (1)</a><a href="#g99">hand sup (1)</a><a href="#g100">Harry Kalas right after 9/11 (1)</a><a href="#g101">hockey music (1)</a><a href="#g102">horrible or hilarious (1)</a><a href="#g103">how pretzels are made (1)</a><a href="#g104">https://www.google.com/maps/placelists/list/oi7TPOVoS4lZtmqi6ox1wg?source=sh%2Fx%2Fuk%2Fm0%2F0&amp;kgs=3ab542e6b099661a (1)</a><a href="#g105">I dont drink alot but i had a dream last night that Jeff Daniels and Denzel Washington were in this pabst blue ribbon beer commercial (1)</a><a href="#g106">i got 5 out of 5 for this (1)</a><a href="#g107">i remember this (1)</a><a href="#g108">ice cold beer feels like (1)</a><a href="#g109">if shawn didn&#x27;t get a school bus (1)</a><a href="#g110">ireland? (1)</a><a href="#g111">irish Billie Jean (1)</a><a href="#g112">jello shots (1)</a><a href="#g113">Jim Membership (1)</a><a href="#g114">job Stewart talking about AI and the DoD (1)</a><a href="#g115">Jon Stewart (1)</a><a href="#g116">kelce&#x27;s kid - randy moss interview (1)</a><a href="#g117">key and peele fight (1)</a><a href="#g118">keyboard (1)</a><a href="#g119">Kidney test (1)</a><a href="#g120">Kruger basement (1)</a><a href="#g121">learn (1)</a><a href="#g122">lexus (1)</a><a href="#g123">LOL LOL (1)</a><a href="#g124">louis ck - tiny shops (1)</a><a href="#g125">mapcn (1)</a><a href="#g126">master class (1)</a><a href="#g127">math (1)</a><a href="#g128">matt friend (1)</a><a href="#g129">maui (1)</a><a href="#g130">me (1)</a><a href="#g131">mental models (1)</a><a href="#g132">mike parris (1)</a><a href="#g133">mon (1)</a><a href="#g134">n star live (1)</a><a href="#g135">nail gun sound (1)</a><a href="#g136">nailed float walk (1)</a><a href="#g137">newby (1)</a><a href="#g138">nirvana country (1)</a><a href="#g139">ocnj (1)</a><a href="#g140">on Wednesday (1)</a><a href="#g141">open server (1)</a><a href="#g142">Pat Jazz Pearl  Jam (1)</a><a href="#g143">paul Rudd and jack black (1)</a><a href="#g144">Pegasus (1)</a><a href="#g145">phil (1)</a><a href="#g146">philly matters (1)</a><a href="#g147">pink cover (1)</a><a href="#g148">PJs Birthday Dinner (1)</a><a href="#g149">PLOW JOB (1)</a><a href="#g150">pms getting steam rolled (1)</a><a href="#g151">pointless meetings (1)</a><a href="#g152">prank call from jail (1)</a><a href="#g153">probably  bookmarked this twice (1)</a><a href="#g154">Program View (1)</a><a href="#g155">python (1)</a><a href="#g156">queens of the stone age - soul (1)</a><a href="#g157">rasberry pi (1)</a><a href="#g158">raw doggin the sun (1)</a><a href="#g159">reach space (1)</a><a href="#g160">Remain hypothesis (1)</a><a href="#g161">remove paywalls (1)</a><a href="#g162">resume (1)</a><a href="#g163">rocks (1)</a><a href="#g164">sandlot good night (1)</a><a href="#g165">scammers (1)</a><a href="#g166">send to Jackson (1)</a><a href="#g167">send to Jim and kathleen (1)</a><a href="#g168">send to Kristen (1)</a><a href="#g169">send to Mullen s (1)</a><a href="#g170">send to pat (1)</a><a href="#g171">send to Ryan (1)</a><a href="#g172">shrooms (1)</a><a href="#g173">sign up for journal club (1)</a><a href="#g174">skills (1)</a><a href="#g175">snoop and hart make fun of Kanye (1)</a><a href="#g176">space time (1)</a><a href="#g177">sprint planning (1)</a><a href="#g178">steam pro? (1)</a><a href="#g179">sunny (1)</a><a href="#g180">teachers (1)</a><a href="#g181">thank you dudes (1)</a><a href="#g182">tim and friends (1)</a><a href="#g183">tires bloopers (1)</a><a href="#g184">to do (1)</a><a href="#g185">too many meetings (1)</a><a href="#g186">touch balls (1)</a><a href="#g187">treadmill bit on the regs (1)</a><a href="#g188">turd freguson (1)</a><a href="#g189">ufo (1)</a><a href="#g190">unique laughter (1)</a><a href="#g191">use ai to make full screen background (1)</a><a href="#g192">watch later (1)</a><a href="#g193">watch this trilogy (1)</a><a href="#g194">weird laughers (1)</a><a href="#g195">what the fuck was that (1)</a><a href="#g196">wyclef jean (1)</a><a href="#g197">you&#x27;re a bitch (1)</a><a href="#g198">young andy reid and nick siranni (1)</a><a href="#g199">your own bed (1)</a><a href="#g200">ľlysdexic (1)</a></div>
 </details>
+
+<div id="groups">
 
 <section class="group" id="g0" data-search="instagram instagram">
 <div class="group-head">
@@ -156,49 +235,49 @@ details.nav summary { cursor: pointer; color: #a0a8b8; text-align: center; }
 <div class="card">
 <div class="frame tall" data-src="https://www.instagram.com/reel/DfbYky3lZVY/embed/"><div class="placeholder">loading…</div></div>
 <div class="meta">
-<a href="https://www.instagram.com/reel/DfbYky3lZVY/?hvrq=MTRxdnBueHdlZDlxbg==" target="_blank" title="Instagram">Instagram</a>
+<a href="https://www.instagram.com/reel/DfbYky3lZVY/?hvrq=MTRxdnBueHdlZDlxbg==" target="_blank" title="https://www.instagram.com/reel/DfbYky3lZVY/?hvrq=MTRxdnBueHdlZDlxbg==">instagram.com/reel/DfbYky3lZVY</a>
 <small>🕒 12/29/2026 1:56:05</small>
 </div>
 </div>
 <div class="card">
 <div class="frame tall" data-src="https://www.instagram.com/reel/Df0pEQAvkkk/embed/"><div class="placeholder">loading…</div></div>
 <div class="meta">
-<a href="https://www.instagram.com/reel/Df0pEQAvkkk/?dmpr=dWMzY3RwbzZ3bDd6" target="_blank" title="Instagram">Instagram</a>
+<a href="https://www.instagram.com/reel/Df0pEQAvkkk/?dmpr=dWMzY3RwbzZ3bDd6" target="_blank" title="https://www.instagram.com/reel/Df0pEQAvkkk/?dmpr=dWMzY3RwbzZ3bDd6">instagram.com/reel/Df0pEQAvkkk</a>
 <small>🕒 12/29/2026 1:55:54</small>
 </div>
 </div>
 <div class="card">
 <div class="frame tall" data-src="https://www.instagram.com/p/DhN79Zlpbb5/embed/"><div class="placeholder">loading…</div></div>
 <div class="meta">
-<a href="https://www.instagram.com/p/DhN79Zlpbb5/?img_index=13&amp;cnvx=MWdicHYxcmUyeTUwaA==" target="_blank" title="Instagram">Instagram</a>
+<a href="https://www.instagram.com/p/DhN79Zlpbb5/?img_index=13&amp;cnvx=MWdicHYxcmUyeTUwaA==" target="_blank" title="https://www.instagram.com/p/DhN79Zlpbb5/?img_index=13&amp;cnvx=MWdicHYxcmUyeTUwaA==">instagram.com/p/DhN79Zlpbb5</a>
 <small>🕒 12/29/2026 1:50:31</small>
 </div>
 </div>
 <div class="card">
 <div class="frame tall" data-src="https://www.instagram.com/reel/DhgZrC7tN5C/embed/"><div class="placeholder">loading…</div></div>
 <div class="meta">
-<a href="https://www.instagram.com/reel/DhgZrC7tN5C/?lqvp=MTU2cGQyZTU1bXFwcQ==" target="_blank" title="Instagram">Instagram</a>
+<a href="https://www.instagram.com/reel/DhgZrC7tN5C/?lqvp=MTU2cGQyZTU1bXFwcQ==" target="_blank" title="https://www.instagram.com/reel/DhgZrC7tN5C/?lqvp=MTU2cGQyZTU1bXFwcQ==">instagram.com/reel/DhgZrC7tN5C</a>
 <small>🕒 12/29/2026 1:49:33</small>
 </div>
 </div>
 <div class="card">
 <div class="frame tall" data-src="https://www.instagram.com/reel/DhYkKKcJp2x/embed/"><div class="placeholder">loading…</div></div>
 <div class="meta">
-<a href="https://www.instagram.com/reel/DhYkKKcJp2x/?lqvp=eGNyczVjdGZ5Zm5n" target="_blank" title="Instagram">Instagram</a>
+<a href="https://www.instagram.com/reel/DhYkKKcJp2x/?lqvp=eGNyczVjdGZ5Zm5n" target="_blank" title="https://www.instagram.com/reel/DhYkKKcJp2x/?lqvp=eGNyczVjdGZ5Zm5n">instagram.com/reel/DhYkKKcJp2x</a>
 <small>🕒 12/28/2026 21:38:07</small>
 </div>
 </div>
 <div class="card">
 <div class="frame tall" data-src="https://www.instagram.com/reel/DgtJ02DBQ1E/embed/"><div class="placeholder">loading…</div></div>
 <div class="meta">
-<a href="https://www.instagram.com/reel/DgtJ02DBQ1E/?avpt=MXZuOHd2ajAzdmI2NA==" target="_blank" title="Instagram">Instagram</a>
+<a href="https://www.instagram.com/reel/DgtJ02DBQ1E/?avpt=MXZuOHd2ajAzdmI2NA==" target="_blank" title="https://www.instagram.com/reel/DgtJ02DBQ1E/?avpt=MXZuOHd2ajAzdmI2NA==">instagram.com/reel/DgtJ02DBQ1E</a>
 <small>🕒 12/28/2026 20:20:34</small>
 </div>
 </div>
 <div class="card">
 <div class="frame tall" data-src="https://www.instagram.com/reel/DhgMj9av9GJ/embed/"><div class="placeholder">loading…</div></div>
 <div class="meta">
-<a href="https://www.instagram.com/reel/DhgMj9av9GJ/?cnvx=MXV3dHQxY3ZicjJ6Mw==" target="_blank" title="Instagram">Instagram</a>
+<a href="https://www.instagram.com/reel/DhgMj9av9GJ/?cnvx=MXV3dHQxY3ZicjJ6Mw==" target="_blank" title="https://www.instagram.com/reel/DhgMj9av9GJ/?cnvx=MXV3dHQxY3ZicjJ6Mw==">instagram.com/reel/DhgMj9av9GJ</a>
 <small>🕒 12/28/2026 20:00:17</small>
 </div>
 </div>
@@ -20266,11 +20345,33 @@ details.nav summary { cursor: pointer; color: #a0a8b8; text-align: center; }
 </div>
 </div>
 </section>
+</div>
 <script>
 const states = [];
 let speed = 40;
 let globalPaused = false;
+let view = "rows";
 const UNLOAD_DELAY_MS = 30000;
+const groupsEl = document.getElementById("groups");
+
+function isColumns() {
+    return view === "columns";
+}
+
+function trackPos(el) {
+    return isColumns() ? el.scrollTop : el.scrollLeft;
+}
+
+function setTrackPos(el, value) {
+    if (isColumns()) el.scrollTop = value;
+    else el.scrollLeft = value;
+}
+
+function trackMax(el) {
+    return isColumns()
+        ? el.scrollHeight - el.clientHeight
+        : el.scrollWidth - el.clientWidth;
+}
 
 function loadFrame(frame) {
     clearTimeout(frame._unload);
@@ -20311,7 +20412,7 @@ document.querySelectorAll(".group").forEach(section => {
     track.addEventListener("mouseenter", () => s.hover = true);
     track.addEventListener("mouseleave", () => s.hover = false);
     track.addEventListener("scroll", () => {
-        if (Math.abs(track.scrollLeft - s.pos) > 3) s.pos = track.scrollLeft;
+        if (Math.abs(trackPos(track) - s.pos) > 3) s.pos = trackPos(track);
     });
 
     const toggle = section.querySelector(".toggle");
@@ -20329,9 +20430,44 @@ document.querySelectorAll(".group").forEach(section => {
 
 function step(s, dir) {
     const card = s.track.querySelector(".card");
-    const w = card ? card.offsetWidth + 16 : 356;
-    s.track.scrollBy({ left: dir * w, behavior: "smooth" });
+    if (isColumns()) {
+        const h = card ? card.offsetHeight + 16 : 356;
+        s.track.scrollBy({ top: dir * h, behavior: "smooth" });
+    } else {
+        const w = card ? card.offsetWidth + 16 : 356;
+        s.track.scrollBy({ left: dir * w, behavior: "smooth" });
+    }
     s.holdUntil = performance.now() + 4000;
+}
+
+function updateStepButtons() {
+    const columns = isColumns();
+    document.querySelectorAll(".group").forEach(section => {
+        const prev = section.querySelector(".prev");
+        const next = section.querySelector(".next");
+        prev.textContent = columns ? "▲" : "‹";
+        next.textContent = columns ? "▼" : "›";
+        prev.title = "Previous";
+        next.title = "Next";
+    });
+}
+
+function setView(name) {
+    view = name === "columns" ? "columns" : "rows";
+    document.body.classList.toggle("view-columns", isColumns());
+    document.body.classList.toggle("view-rows", !isColumns());
+    document.getElementById("viewRows").classList.toggle("active", !isColumns());
+    document.getElementById("viewColumns").classList.toggle("active", isColumns());
+    try { localStorage.setItem("bookmarksView", view); } catch (err) {}
+    updateStepButtons();
+    for (const s of states) {
+        s.pos = 0;
+        s.wrapping = false;
+        s.track.scrollLeft = 0;
+        s.track.scrollTop = 0;
+    }
+    if (groupsEl) groupsEl.scrollLeft = 0;
+    window.scrollTo(0, 0);
 }
 
 let last = performance.now();
@@ -20343,13 +20479,13 @@ function tick(now) {
         if (globalPaused || s.paused || s.hover || !s.visible || now < s.holdUntil) continue;
 
         const el = s.track;
-        const max = el.scrollWidth - el.clientWidth;
+        const max = trackMax(el);
         if (max <= 0) continue;
 
         if (s.wrapping) {
             s.wrapping = false;
             s.pos = 0;
-            el.scrollLeft = 0;
+            setTrackPos(el, 0);
             s.holdUntil = now + 1500;
             continue;
         }
@@ -20360,7 +20496,7 @@ function tick(now) {
             s.wrapping = true;
             s.holdUntil = now + 2500;
         }
-        el.scrollLeft = s.pos;
+        setTrackPos(el, s.pos);
     }
 
     requestAnimationFrame(tick);
@@ -20383,6 +20519,37 @@ document.getElementById("filter").addEventListener("input", e => {
         g.style.display = !q || g.dataset.search.includes(q) ? "" : "none";
     });
 });
+
+document.getElementById("viewRows").addEventListener("click", () => setView("rows"));
+document.getElementById("viewColumns").addEventListener("click", () => setView("columns"));
+
+if (groupsEl) {
+    groupsEl.addEventListener("wheel", e => {
+        if (!isColumns()) return;
+        if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+        const track = e.target.closest(".track");
+        if (track && track.scrollHeight > track.clientHeight + 1) return;
+        e.preventDefault();
+        groupsEl.scrollLeft += e.deltaY;
+    }, { passive: false });
+}
+
+document.querySelectorAll(".nav-links a").forEach(a => {
+    a.addEventListener("click", e => {
+        const id = (a.getAttribute("href") || "").slice(1);
+        const target = document.getElementById(id);
+        if (!target) return;
+        if (!isColumns()) return;
+        e.preventDefault();
+        if (!groupsEl) return;
+        const left = target.getBoundingClientRect().left - groupsEl.getBoundingClientRect().left + groupsEl.scrollLeft;
+        groupsEl.scrollLeft = Math.max(0, left - 4);
+    });
+});
+
+let savedView = "rows";
+try { savedView = localStorage.getItem("bookmarksView") || "rows"; } catch (err) {}
+setView(savedView);
 </script>
 </body>
 </html>
